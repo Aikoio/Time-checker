@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="tl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>10 pm na ba?</title>
+  <style>
+    :root{
+      --bg: #000;
+      --highlight: #00ffd5;
+      --accent: #7cffb2;
+      --muted: rgba(255,255,255,0.08);
+    }
+
+    html,body{
+      height:100%;
+      margin:0;
+      background:var(--bg);
+      color:#fff;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    .wrap{
+      min-height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:1.25rem;
+      box-sizing:border-box;
+    }
+
+    .card{
+      width:100%;
+      max-width:900px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:14px;
+      padding:2rem;
+      box-shadow: 0 6px 30px rgba(0,0,0,0.6);
+      border: 1px solid rgba(255,255,255,0.03);
+      text-align:center;
+    }
+
+    .title{
+      margin:0 0 0.6rem 0;
+      font-size:1.6rem;
+      color:var(--highlight);
+      font-weight:600;
+    }
+
+    .sub{
+      margin:0 0 1.25rem 0;
+      color: #cfeee8;
+      opacity:0.95;
+      font-size:0.96rem;
+    }
+
+    .controls{
+      display:flex;
+      gap:1rem;
+      align-items:center;
+      justify-content:center;
+      flex-wrap:wrap;
+    }
+
+    button#checkBtn{
+      background: linear-gradient(90deg, rgba(0,255,213,0.09), rgba(124,255,178,0.04));
+      border: 1px solid rgba(0,255,213,0.18);
+      color: var(--accent);
+      padding: 1.05rem 1.6rem;
+      font-size:1.1rem;
+      border-radius:12px;
+      cursor:pointer;
+      transition: transform .12s ease, box-shadow .12s ease;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+      user-select:none;
+      -webkit-tap-highlight-color: rgba(255,255,255,0.05);
+      touch-action: manipulation;
+    }
+
+    button#checkBtn:active{ transform: translateY(1px) scale(0.998); }
+    button#checkBtn:hover{ box-shadow: 0 12px 36px rgba(0,0,0,0.65); }
+
+    /* Unmute button visually similar but smaller */
+    button#unmuteBtn{
+      background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.06);
+      color: #fff;
+      padding: 0.7rem 1rem;
+      font-size:0.95rem;
+      border-radius:10px;
+      cursor:pointer;
+      display:none;
+    }
+    button#unmuteBtn:active{ transform: translateY(1px) scale(0.998); }
+
+    .message{
+      margin-top:1rem;
+      font-weight:700;
+      color:var(--highlight);
+      font-size:1.15rem;
+      min-height:1.6em;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: .4rem .6rem;
+      border-radius:10px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));
+    }
+
+    .message.hindi{
+      color:#ff6b6b;
+    }
+
+    .video-wrap{
+      margin-top:1.25rem;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    /* Responsive video: on mobile it fits, on fullscreen it covers */
+    video#celebrate{
+      width:100%;
+      max-width:820px;
+      height:auto;
+      max-height:70vh;
+      border-radius:12px;
+      background:var(--muted);
+      display:none;
+      outline: none;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.7);
+      user-select:none;
+      object-fit:cover;
+    }
+
+    /* fullscreen styles */
+    :fullscreen video#celebrate,
+    :-webkit-full-screen video#celebrate,
+    :-moz-full-screen video#celebrate {
+      width:100%;
+      height:100%;
+      max-width:none;
+      max-height:none;
+      border-radius:0;
+      object-fit:cover;
+    }
+
+    .note{
+      margin-top:0.9rem;
+      opacity:0.65;
+      font-size:0.82rem;
+      color:#cdeee2;
+    }
+
+    @media (max-width:640px){
+      .card{ padding:1rem; border-radius:12px; }
+      .title{ font-size:1.25rem; }
+      .sub{ font-size:0.92rem; }
+      button#checkBtn{ width:100%; padding:1rem; font-size:1.05rem; border-radius:10px; }
+      video#celebrate{ max-height:55vh; border-radius:10px; }
+      .note{ font-size:0.78rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="main" aria-labelledby="heading">
+      <h1 id="heading" class="title">Ask me</h1>
+      <p class="sub">Click the button to ask the time.</p>
+
+      <div class="controls">
+        <button id="checkBtn" aria-pressed="false">10 pm na ba?</button>
+        <button id="unmuteBtn" aria-hidden="true">Unmute</button>
+      </div>
+
+      <div id="message" class="message" aria-live="polite" role="status"></div>
+
+      <div class="video-wrap">
+
+        <!-- NOTE: removed the `muted` attribute so we can attempt audio playback -->
+        <video id="celebrate" playsinline autoplay loop preload="auto" crossorigin="anonymous" tabindex="-1">
+          <source src="relapse.mp4" type="video/mp4">
+          Your browser does not support HTML5 video.
+        </video>
+      </div>
+
+      <p class="note">Hi, I created this website to check whether the current time is 10 PM or later </p>
+      
+      <p class="note">Made by Dwayne</p>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const btn = document.getElementById('checkBtn');
+      const unmuteBtn = document.getElementById('unmuteBtn');
+      const msg = document.getElementById('message');
+      const video = document.getElementById('celebrate');
+
+      let playingGuardInterval = null;
+      let started = false;
+
+      function showHindiPa(){
+        msg.textContent = 'Hindi pa';
+        msg.classList.add('hindi');
+        msg.animate([
+          { transform: 'translateY(0)', opacity: 1 },
+          { transform: 'translateY(-6px)', opacity: 0.95 },
+          { transform: 'translateY(0)', opacity: 1 }
+        ], { duration: 700, iterations: 1 });
+      }
+
+      function preventPauseForever(){
+        function onPause(){
+          setTimeout(()=> {
+            if (video.paused) {
+              const playPromise = video.play();
+              if (playPromise && playPromise.catch) playPromise.catch(()=>{});
+            }
+          }, 60);
+        }
+        video.addEventListener('pause', onPause);
+        playingGuardInterval = setInterval(()=>{
+          if (video && video.paused) {
+            const p = video.play();
+            if (p && p.catch) p.catch(()=>{});
+          }
+        }, 400);
+
+        video.addEventListener('contextmenu', (e) => e.preventDefault());
+      }
+
+      function cleanupPreventPause(){
+        if (playingGuardInterval) {
+          clearInterval(playingGuardInterval);
+          playingGuardInterval = null;
+        }
+      }
+
+      async function enterFullscreenCompatible(el){
+        // Try standard Fullscreen API first
+        const reqFS = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+        if (reqFS) {
+          try {
+            const res = reqFS.call(el);
+            if (res && res.catch) await res.catch(()=>{});
+            return;
+          } catch(e){}
+        }
+
+        // iOS Safari specific: try webkitEnterFullscreen on video element
+        if (el.webkitEnterFullscreen) {
+          try {
+            el.webkitEnterFullscreen(); // no promise
+            return;
+          } catch(e){}
+        }
+      }
+
+      async function startVideoFlow(){
+        if (started) return;
+        started = true;
+        msg.textContent = '';
+        msg.classList.remove('hindi');
+
+        // Show video
+        video.style.display = 'block';
+        // Attempt to enable audio (user click is a user gesture)
+        try {
+          video.muted = false;
+          // make sure volume is at a sensible level
+          try { video.volume = 1; } catch(e){}
+          // Start playback (user gesture present)
+          await video.play();
+          // Attempt to enter fullscreen in a way that works across devices
+          await enterFullscreenCompatible(video);
+          preventPauseForever();
+          // hide unmute UI if visible
+          unmuteBtn.style.display = 'none';
+          unmuteBtn.setAttribute('aria-hidden', 'true');
+          msg.textContent = '';
+        } catch (err){
+          // If autoplay with audio is blocked, show an explicit Unmute button so the user can tap to allow audio.
+          console.warn('startVideoFlow play error', err);
+          // show fallback unmute control
+          msg.textContent = 'Tap "Unmute" to enable sound';
+          msg.classList.remove('hindi');
+          unmuteBtn.style.display = 'inline-block';
+          unmuteBtn.setAttribute('aria-hidden', 'false');
+
+          unmuteBtn.onclick = async () => {
+            unmuteBtn.disabled = true;
+            try {
+              video.muted = false;
+              try { video.volume = 1; } catch(e){}
+              await video.play();
+              await enterFullscreenCompatible(video);
+              preventPauseForever();
+              msg.textContent = '';
+              unmuteBtn.style.display = 'none';
+              unmuteBtn.setAttribute('aria-hidden', 'true');
+            } catch(e2){
+              console.warn('play after unmute failed', e2);
+              // If still failing, re-enable button so user can try again
+              unmuteBtn.disabled = false;
+              msg.textContent = 'Unable to start audio — tap again or check browser settings.';
+            }
+          };
+        }
+      }
+
+      btn.addEventListener('click', function(){
+        const now = new Date();
+        const hour = now.getHours(); // 0-23
+
+        if (hour >= 22) {
+          startVideoFlow();
+        } else {
+          showHindiPa();
+        }
+      });
+
+      function onFullScreenChange(){
+        const fsElement = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+        if (!fsElement) {
+          // fullscreen exited
+          cleanupPreventPause();
+          try { video.pause(); } catch(e){}
+          video.style.display = 'none';
+          started = false;
+          // reset unmute UI
+          unmuteBtn.style.display = 'none';
+          unmuteBtn.setAttribute('aria-hidden', 'true');
+          msg.textContent = '';
+        }
+      }
+
+      document.addEventListener('fullscreenchange', onFullScreenChange);
+      document.addEventListener('webkitfullscreenchange', onFullScreenChange);
+      document.addEventListener('mozfullscreenchange', onFullScreenChange);
+      document.addEventListener('MSFullscreenChange', onFullScreenChange);
+
+      // Block common keys that toggle play/pause when video is focused in fullscreen
+      window.addEventListener('keydown', (ev) => {
+        const fsElement = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+        if (!video) return;
+        if (fsElement === video || video.contains(document.activeElement)) {
+          if (ev.code === 'Space' || ev.key === ' ' || ev.key === 'k' || ev.key === 'K') {
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (video.paused) video.play().catch(()=>{});
+          }
+        }
+      }, { capture: true });
+
+      // Ensure the video is hidden initially on small devices until triggered
+      document.addEventListener('DOMContentLoaded', () => {
+        video.style.display = 'none';
+        // start with muted true to avoid unexpected sound if some browsers auto-play unexpectedly.
+        // We'll explicitly unmute when starting (user click).
+        try { video.muted = true; } catch(e){}
+      });
+    })();
+  </script>
+</body>
+</html>
